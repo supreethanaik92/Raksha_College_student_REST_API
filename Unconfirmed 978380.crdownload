@@ -1,0 +1,35 @@
+const url = require('url');
+const {
+    getStudents,
+    getStudentById,
+    createStudent,
+    updateStudent,
+    deleteStudent
+} = require('../controllers/studentController');
+
+function studentRoutes(req, res) {
+    const parsedUrl = url.parse(req.url, true);
+    const path = parsedUrl.pathname;
+    const method = req.method;
+
+    if (method === 'GET' && path === '/students') {
+        return getStudents(req, res);
+    }
+
+    if (method === 'POST' && path === '/students') {
+        return createStudent(req, res);
+    }
+
+    if (path.startsWith('/students/')) {
+        const id = path.split('/')[2];
+
+        if (method === 'GET') return getStudentById(req, res, id);
+        if (method === 'PUT') return updateStudent(req, res, id);
+        if (method === 'DELETE') return deleteStudent(req, res, id);
+    }
+
+    res.writeHead(404, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: false, message: 'Route not found' }));
+}
+
+module.exports = studentRoutes;

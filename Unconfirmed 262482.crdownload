@@ -1,0 +1,20 @@
+function validateStudent(data) {
+    const { name, email, course, year } = data;
+
+    if (!name || !email || !course || !year) {
+        return "All fields are required";
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        return "Invalid email";
+    }
+
+    if (year < 1 || year > 4) {
+        return "Year must be 1-4";
+    }
+
+    return null;
+}
+
+module.exports = validateStudent;

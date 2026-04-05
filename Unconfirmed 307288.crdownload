@@ -1,0 +1,87 @@
+const students = require('../models/studentModel');
+const validateStudent = require('../utils/validator');
+
+function send(res, status, data) {
+    res.writeHead(status, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(data));
+}
+
+// GET all
+exports.getStudents = (req, res) => {
+    send(res, 200, { success: true, data: students });
+};
+
+// GET by ID
+exports.getStudentById = (req, res, id) => {
+    const student = students.find(s => s.id === id);
+
+    if (!student) {
+        return send(res, 404, { success: false, message: 'Not found' });
+    }
+
+    send(res, 200, { success: true, data: student });
+};
+
+// POST
+exports.createStudent = (req, res) => {
+    let body = '';
+
+    req.on('data', chunk => body += chunk);
+
+    req.on('end', () => {
+        const data = JSON.parse(body);
+        const error = validateStudent(data);
+
+        if (error) {
+            return send(res, 400, { success: false, message: error });
+        }
+
+        const newStudent = {
+            id: Date.now().toString(),
+            ...data
+        };
+
+        students.push(newStudent);
+
+        send(res, 201, { success: true, data: newStudent });
+    });
+};
+
+// PUT
+exports.updateStudent = (req, res, id) => {
+    let body = '';
+
+    req.on('data', chunk => body += chunk);
+
+    req.on('end', () => {
+        const data = JSON.parse(body);
+        const error = validateStudent(data);
+
+        if (error) {
+            return send(res, 400, { success: false, message: error });
+        }
+
+        const index = students.findIndex(s => s.id === id);
+
+        if (index === -1) {
+            return send(res, 404, { success: false, message: 'Not found' });
+        }
+
+        students[index] = { id, ...data };
+
+        send(res, 200, { success: true, data: students[index] });
+    });
+};
+
+// DELETE
+exports.deleteStudent = (req, res, id) => {
+    const index = students.findIndex(s => s.id === id);
+
+    if (index === -1) {
+        return send(res, 404, { success: false, message: 'Not found' });
+    }
+
+    students.splice(index, 1);
+
+    send(res, 200, { success: true, message: 'Deleted' });
+};
